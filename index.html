@@ -23,7 +23,8 @@
     .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: .75rem; }
     .msg { margin-left: .25rem; color: #888; }
     .msg.error { color: #c0392b; }
-    .stage { margin: 1.5rem 0; padding: 1rem; border: 1px dashed #8888; min-height: 24px; }
+    .stage { margin: 1.5rem 0; padding: 1.25rem 1rem 1.5rem; border: 1px dashed #8888; border-radius: 8px; min-height: 48px; }
+    .stage.dark { background: #121418; }
     small { color: #888; }
   </style>
 </head>
@@ -42,6 +43,9 @@
   <div class="row">
     <button id="load" type="button">Load player</button>
     <label style="margin:0;font-weight:400"><input id="loop" type="checkbox"> Loop playlist</label>
+    <label style="margin:0;font-weight:400">Theme
+      <select id="theme"><option value="">Light</option><option value="dark">Dark</option><option value="auto">Auto (follow system)</option></select>
+    </label>
     <span id="msg" class="msg" role="status"></span>
   </div>
 
@@ -66,11 +70,14 @@
       player.setAttribute('soundfile', urls.join(','));
       if (titles.length) player.setAttribute('titles', titles.join(','));
       if ($('loop').checked) player.setAttribute('loop', 'yes');
+      if ($('theme').value) player.setAttribute('theme', $('theme').value);
+      $('stage').classList.toggle('dark', $('theme').value === 'dark');
       $('stage').replaceChildren(player);
 
       let attrs = ` soundfile="${escapeAttr(urls.join(','))}"`;
       if (titles.length) attrs += ` titles="${escapeAttr(titles.join(','))}"`;
       if ($('loop').checked) attrs += ' loop="yes"';
+      if ($('theme').value) attrs += ` theme="${$('theme').value}"`;
       $('code').value = `<script src="${scriptUrl}"><\/script>\n<audio-player${attrs}></audio-player>`;
     }
 
@@ -80,6 +87,8 @@
     $('urls').value = get('soundfile').split(',').filter(Boolean).join('\n');
     $('titles').value = get('titles');
     $('loop').checked = /^(yes|true|1)$/i.test(get('loop'));
+    $('theme').value = ['dark', 'auto'].includes(get('theme')) ? get('theme') : '';
+    $('theme').addEventListener('change', render);
 
     $('load').addEventListener('click', () => {
       render();

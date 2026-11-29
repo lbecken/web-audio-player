@@ -9,26 +9,33 @@ It has no dependencies or build step: just one JavaScript file,
 
 ## What it does
 
-Like the Flash player, it is a 290 × 24 px bar:
+The player keeps the "fold-out" idea of the Flash original, with a modern design:
 
-- **Right button:** play / pause. Before the first play the bar is folded up;
-  pressing play opens it.
-- **Middle:** "Track #N" (or the title, if given), elapsed time, a progress bar
-  that shows how much has loaded, and seeking by clicking or dragging.
-- **Left button (speaker):** opens a volume slider. Default volume is 60%, as
-  in the original.
+- **Closed:** a single round play button.
+- **Playing:** pressing play slides the bar open to show the track name,
+  elapsed / total time and a progress bar. The bar shows how much has loaded,
+  previews the time under the mouse, and supports click/drag seeking and
+  arrow keys (±5 s).
+- **Pausing:** the bar folds back into the button once the mouse leaves. A
+  ring around the button then shows how far into the track you are.
 - **⏮ / ⏭ buttons:** appear when there is more than one track. ⏮ restarts the
   current track if more than 3 seconds have played; otherwise it goes to the
   previous track.
-- **Empty list:** if no URLs are given, the player shows "No files to play".
+- **Playlist button:** opens a dropdown of all tracks. The current one is
+  highlighted with a small animated equaliser; click any track to play it.
+- **Volume:** hover the speaker button for a volume slider; click it to mute.
+  On phones and tablets the button is hidden, since they use the device volume.
 - **Track order:** when a track ends the next one starts. After the last track
   the player stops and goes back to track 1, or keeps going if `loop` is on.
-- **Broken files:** a URL that fails to load shows "Error opening file" and is
-  skipped.
+- **Broken files:** a URL that fails to load shows "Couldn't load this track"
+  and is skipped.
+- **Empty list:** if no URLs are given, the player shows "No files to play".
 - **One at a time:** starting a player pauses any other player on the page, as
   the original did.
 - **System media controls:** play, pause, next and previous work from the
   lock screen and keyboard media keys (Media Session API).
+- **Light, dark or automatic theme**, a layout that fits phone screens, and
+  reduced motion when the visitor's system asks for it.
 
 ## Ways to use it
 
@@ -77,8 +84,13 @@ player read FlashVars:
 
 ```html
 <iframe src="https://lbecken.github.io/web-audio-player/embed.html?soundFile=https://…/01.mp3?dl=1,https://…/02.mp3?dl=1"
-        width="290" height="24" style="border:0" allow="autoplay"></iframe>
+        width="380" height="64" style="border:0" allow="autoplay"></iframe>
 ```
+
+An iframe cuts off anything outside its box, so the playlist dropdown and the
+volume slider need a taller iframe (for example `height="360"`). Otherwise add
+`&playlist=no` to the URL. Using the script directly (options 1 and 2) has no
+such limit.
 
 ### Try it / make embed code
 
@@ -94,20 +106,45 @@ same as in the original player and are case-insensitive.
 | Option          | Example                    | Meaning |
 |-----------------|----------------------------|---------|
 | `soundFile`     | `a.mp3,b.mp3`              | Comma-separated list of audio URLs (required). |
-| `titles`        | `First,Second`             | Comma-separated titles, in the same order. Default: "Track #N". |
-| `artists`       | `Artist A,Artist B`        | Comma-separated artists, shown as "Artist - Title". |
+| `titles`        | `First,Second`             | Comma-separated titles, in the same order. Default: "Track N of M". |
+| `artists`       | `Artist A,Artist B`        | Comma-separated artists, shown as "Artist — Title". |
 | `autostart`     | `yes`                      | Start playing on load. Most browsers block sound before the user clicks something, so this often has no effect. |
 | `loop`          | `yes`                      | Go back to the first track after the last one. |
-| `animation`     | `no`                       | Start with the bar open instead of folded. |
-| `remaining`     | `yes`                      | Show time remaining instead of elapsed. |
+| `animation`     | `no`                       | Keep the bar open all the time (no folding). |
+| `remaining`     | `yes`                      | Show time remaining instead of elapsed / total. |
 | `initialvolume` | `80`                       | Starting volume, 0–100 (default 60). |
-| `width`         | `400`                      | Width in px (default 290), or any CSS length such as `100%`. |
-| Colours         | `rightbg=0x2288BB`         | `bg`, `leftbg`, `lefticon`, `voltrack`, `volslider`, `rightbg`, `rightbghover`, `righticon`, `righticonhover`, `loader`, `track`, `tracker`, `border`, `text`. Hex values with `0x` or `#`, or none. |
-
-Colours can also be set from CSS with custom properties such as
-`audio-player { --ap-rightbg: #2288bb; --ap-height: 30px; }`.
+| `width`         | `400`                      | Width when open, in px (default 360), or any CSS length such as `100%`. |
+| `theme`         | `dark`                     | `light` (default), `dark`, or `auto` (follows the visitor's system setting). |
+| `playlist`      | `no`                       | Hide the playlist button. |
+| Old colours     | `rightbg=0x2288BB`         | The Flash colour options still work: `rightbg` is the accent colour, `righticon` the play icon colour, `bg` the background, `text` the text colour, `border`, `lefticon` (icon colour), `track`, `tracker` (played part) and `loader` (loaded part). Others are ignored. |
 
 `playerID` is accepted and ignored; it isn't needed any more.
+
+### Styling with CSS
+
+Every colour and size is a CSS custom property you can set from the page:
+
+```css
+audio-player {
+  --ap-accent: #c0392b;      /* play button, progress, highlights */
+  --ap-on-accent: #fff;      /* icon on the play button */
+  --ap-surface: #fff;        /* background */
+  --ap-text: #1f2328;
+  --ap-muted: #6b7280;       /* time and track numbers */
+  --ap-icon: #4b5563;        /* small buttons */
+  --ap-border: rgba(15, 23, 42, .1);
+  --ap-track: rgba(15, 23, 42, .1);     /* empty part of the progress bar */
+  --ap-buffered: rgba(15, 23, 42, .16); /* loaded part */
+  --ap-progress: var(--ap-accent);      /* played part */
+  --ap-height: 48px;
+  --ap-width: 360px;
+}
+```
+
+For deeper changes, the main pieces are exposed as CSS `::part()`s: `player`,
+`play-button`, `display`, `title`, `time`, `progress`, `controls`,
+`prev-button`, `next-button`, `playlist-button`, `volume-button`, `volume` and
+`playlist`. For example: `audio-player::part(title) { font-family: Georgia, serif; }`.
 
 ## JavaScript API
 
