@@ -21,6 +21,8 @@
     }
     label { font-weight: 600; display: block; margin: 1rem 0 .25rem; }
     .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: .75rem; }
+    .msg { margin-left: .25rem; color: #888; }
+    .msg.error { color: #c0392b; }
     .stage { margin: 1.5rem 0; padding: 1rem; border: 1px dashed #8888; min-height: 24px; }
     small { color: #888; }
   </style>
@@ -32,7 +34,7 @@
     with <code>?soundFile=url1,url2,…</code>.</p>
 
   <label for="urls">MP3 URLs</label>
-  <textarea id="urls" placeholder="https://www.dropbox.com/s/…/track1.mp3?dl=1&#10;https://www.dropbox.com/s/…/track2.mp3?dl=1"></textarea>
+  <textarea id="urls" placeholder="Paste your MP3 links here, one per line (for example Dropbox share links)"></textarea>
 
   <label for="titles">Titles <small>(optional, comma-separated, same order)</small></label>
   <input id="titles" type="text" style="width:100%;box-sizing:border-box">
@@ -40,6 +42,7 @@
   <div class="row">
     <button id="load" type="button">Load player</button>
     <label style="margin:0;font-weight:400"><input id="loop" type="checkbox"> Loop playlist</label>
+    <span id="msg" class="msg" role="status"></span>
   </div>
 
   <div class="stage" id="stage"></div>
@@ -56,6 +59,8 @@
 
     function render() {
       const urls = toList($('urls').value);
+      $('msg').classList.remove('error');
+      $('msg').textContent = urls.length ? `${urls.length} track${urls.length > 1 ? 's' : ''} loaded. Press ▶ to play.` : '';
       const titles = $('titles').value.split(',').map((t) => t.trim()).filter(Boolean);
       const player = document.createElement('audio-player');
       player.setAttribute('soundfile', urls.join(','));
@@ -76,7 +81,14 @@
     $('titles').value = get('titles');
     $('loop').checked = /^(yes|true|1)$/i.test(get('loop'));
 
-    $('load').addEventListener('click', render);
+    $('load').addEventListener('click', () => {
+      render();
+      if (!toList($('urls').value).length) {
+        $('msg').classList.add('error');
+        $('msg').textContent = 'Paste at least one MP3 link in the box above first.';
+        $('urls').focus();
+      }
+    });
     render();
   </script>
 </body>

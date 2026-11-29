@@ -20,6 +20,7 @@ Like the Flash player, it is a 290 × 24 px bar:
 - **⏮ / ⏭ buttons:** appear when there is more than one track. ⏮ restarts the
   current track if more than 3 seconds have played; otherwise it goes to the
   previous track.
+- **Empty list:** if no URLs are given, the player shows "No files to play".
 - **Track order:** when a track ends the next one starts. After the last track
   the player stops and goes back to track 1, or keeps going if `loop` is on.
 - **Broken files:** a URL that fails to load shows "Error opening file" and is
@@ -138,10 +139,13 @@ p.addEventListener('trackchange', (e) => console.log(e.detail.index, e.detail.ur
 
 ## Notes on Dropbox links
 
-The old `https://www.dropbox.com/s/…/file.mp3?dl=1` links still work in the
-`<audio>` element. Dropbox redirects them to `dl.dropboxusercontent.com`,
-which supports byte ranges, so seeking works without downloading the whole
-file.
+Paste Dropbox share links as they are (`…?dl=1`, `…?dl=0` or the newer
+`/scl/fi/…?rlkey=…` links). The player rewrites them to `?raw=1` before playing.
+Dropbox answers `dl=1` (forced download) with an HTML page in Safari and on
+iPhone/iPad, which can't be played. `raw=1` streams the file as `audio/mpeg`
+in every browser and supports byte ranges, so seeking works without
+downloading the whole file. The URLs you give the player, and the `tracks`
+property, are not changed.
 
 ## Files
 

@@ -208,6 +208,24 @@
     return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`;
   }
 
+  /**
+   * Makes a URL playable by <audio>. Dropbox share links ending in "?dl=1"
+   * (forced download) are answered with an HTML page in Safari/iOS and with a
+   * non-audio Content-Type elsewhere; "?raw=1" streams the file as audio/mpeg
+   * in every browser. Works for old (/s/…) and new (/scl/fi/…?rlkey=…) links.
+   */
+  function playableUrl(url) {
+    try {
+      const u = new URL(url, document.baseURI);
+      if (/(^|\.)dropbox\.com$/i.test(u.hostname)) {
+        u.searchParams.delete('dl');
+        u.searchParams.set('raw', '1');
+        return u.href;
+      }
+    } catch { /* not a valid URL: use it as given */ }
+    return url;
+  }
+
   /** Parses a FlashVars string ("a=1&b=2") into a map with lower-case keys. */
   function parseFlashVars(str) {
     const out = {};
@@ -286,7 +304,11 @@
     get currentIndex() { return this._index; }
 
     play(index) {
-      if (!this._tracks.length) return Promise.resolve();
+      if (!this._tracks.length) {
+        this._open();
+        this._setText('No files to play');
+        return Promise.resolve();
+      }
       if (index != null && index !== this._index) this._load(index);
       else if (!this.audio.src) this._load(this._index);
       this._open();
@@ -319,7 +341,8 @@
       if (o.width) this.style.setProperty('--ap-width', /^\d+$/.test(o.width) ? `${o.width}px` : o.width);
 
       const tracks = splitList(o.soundfile);
-      const changed = tracks.join('\n') !== this._tracks.join('\n');
+      const changed = !this._loadedOnce || tracks.join('\n') !== this._tracks.join('\n');
+      this._loadedOnce = true;
       this._tracks = tracks;
       this._titles = splitList(o.titles);
       this._artists = splitList(o.artists);
@@ -360,7 +383,7 @@
 
     _load(i) {
       this._index = i;
-      this.audio.src = this._tracks[i];
+      this.audio.src = playableUrl(this._tracks[i]);
       this._renderProgress(0, NaN);
       this._el.loaded.style.width = '0';
       this._setText(this._label(i));
