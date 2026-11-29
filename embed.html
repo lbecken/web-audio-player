@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Player</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+    audio-player { display: block; --ap-width: 100%; }
+  </style>
+</head>
+<body>
+  <!--
+    Iframe version of the player. Everything after "?" is read exactly like the
+    old FlashVars, e.g.
+      embed.html?soundFile=https://a/1.mp3,https://a/2.mp3&titles=One,Two
+  -->
+  <audio-player></audio-player>
+  <script src="audio-player.js" data-upgrade-flash="false"></script>
+  <script>
+    document.querySelector('audio-player').setAttribute('flashvars', location.search.slice(1));
+  </script>
+</body>
+</html>
